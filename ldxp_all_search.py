@@ -24,7 +24,7 @@ MAX_PRICE = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 
 # 搜索关键词（全站商品搜索，每个关键词独立翻页，最后合并去重）
 SEARCH_KEYWORDS = ['gpt plus', 'chatgpt plus', 'gpt team', 'chatgpt team',
-                    'plus 成品', 'team 成品', 'codex plus', 'plus成品', 'plus', 'codex']
+                    'plus 成品', 'team 成品', 'codex plus', 'plus成品', 'plus']
 
 # 排除词（非 plus/team 账号本身）
 EXCLUDE = ['接码', 'api中转', 'api额度', '中转站', '刀卡',
@@ -37,7 +37,7 @@ def is_plus_or_team(name):
         return False
     plus_kw = ['gpt plus', 'gpt-plus', 'chatgpt plus', 'chatgpt-plus',
                'plus成品', 'plus 成品', 'plus月卡', 'plus 月卡', 'plus会员',
-               'plus 试用', 'plus试用', 'codex plus', 'codex-plus', 'plus', 'codex']
+               'plus 试用', 'plus试用', 'codex plus', 'codex-plus', 'plus']
     team_kw = ['gpt team', 'chatgpt team', 'gpt-team', 'team成品', 'team 成品',
                'team月卡', 'team 月卡', 'team账号', 'team账号', 'team会员', 'team席位']
     return any(k in n for k in plus_kw) or any(k in n for k in team_kw)
@@ -109,8 +109,8 @@ def main():
 
         print(f"\n关键词 '{kw}' 命中 {total} 个商品")
         page_items = list(first)
-        # 翻页：最多取前 400 条（足够覆盖低价段）
-        pages = min((total + 19) // 20, 20)
+        # 翻页：拉取全部结果（每页20条，最多500页）
+        pages = min((total + 19) // 20, 500)
         for pg in range(2, pages + 1):
             try:
                 _, lst = search_page(kw, pg, 20, cookie)

@@ -30,3 +30,52 @@ python3 ldxp_all_search.py 30
 ### 脚本位置
 
 `ldxp_all_search.py`（项目根目录）
+
+## 全网搜索方式
+
+当用户要求"全网搜索"时，使用 `ldxp_web_search.py` 脚本，搜索链动小铺以外的平台（PriceAI 比价、魔卡Store、闲鱼、拼多多、搜索引擎）。
+
+### 运行命令
+
+```bash
+# 全网搜索（PriceAI + 魔卡Store + 闲鱼 + 拼多多 + 搜索引擎）
+python3 ldxp_web_search.py 20
+
+# 仅搜 PriceAI 比价平台
+python3 ldxp_web_search.py 20 --priceai
+
+# 仅搜魔卡Store
+python3 ldxp_web_search.py 20 --moka
+
+# 仅搜搜索引擎
+python3 ldxp_web_search.py 20 --web
+
+# 仅搜闲鱼
+python3 ldxp_web_search.py 20 --xianyu
+
+# 仅搜拼多多
+python3 ldxp_web_search.py 20 --pdd
+```
+
+### 脚本原理
+
+1. **PriceAI 比价平台**：通过 Playwright 访问 priceai.cc，聚合链动小铺公开 storefront 及其他卡密平台的有货商品
+2. **魔卡Store**：通过 urllib 访问 shop.moka-ai.com 商品页面
+3. **搜索引擎**：通过 Playwright 访问 DuckDuckGo HTML 接口搜索 GPT Plus/Team 购买渠道
+4. **闲鱼**：通过 Playwright 访问 goofish.com 搜索页面
+5. **拼多多**：通过 Playwright 访问 yangkeduo.com 搜索页面
+6. 结果导出至 `/tmp/web_plus_team_le{价格}.json`
+
+### 链动小铺 + 全网组合搜索
+
+```bash
+# 先搜链动小铺
+python3 ldxp_all_search.py 20
+
+# 再搜全网
+python3 ldxp_web_search.py 20
+```
+
+### 脚本位置
+
+`ldxp_web_search.py`（项目根目录）
