@@ -117,7 +117,7 @@ def search_priceai():
                         shop = ''
                         for j, bl in enumerate(block):
                             if bl.startswith('库存 '):
-                                stock = int(bl.replace('库存 ', ''))
+                                stock = int(bl.replace('库存 ', '').replace(',', ''))
                                 if j + 1 < len(block):
                                     shop = block[j + 1]
                             elif bl.startswith('¥'):

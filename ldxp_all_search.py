@@ -83,8 +83,13 @@ def search_page(keywords, current, page_size, cookie_header):
     req.add_header('Cookie', cookie_header)
     req.add_header('User-Agent', UA)
     req.add_header('Referer', SQUARE_URL)
+    req.add_header('Accept-Encoding', 'identity')
     with urllib.request.urlopen(req, timeout=30) as resp:
-        d = json.loads(resp.read())
+        data = resp.read()
+        if data[:1] == b'\x1f':
+            import gzip
+            data = gzip.decompress(data)
+        d = json.loads(data)
     if d.get('code') != 1:
         raise RuntimeError(f"接口返回异常: {d}")
     return d['data']['total'], d['data']['list']
