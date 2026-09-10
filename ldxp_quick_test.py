@@ -14,7 +14,7 @@ def main():
         
         # 1. 访问登录页面
         print("\n[步骤1] 访问登录页面...")
-        page.goto('https://pay.ldxp.cn/merchant/login')
+        page.goto('https://wzyp.cn/merchant/login')
         page.wait_for_load_state('networkidle')
         time.sleep(3)
         
@@ -54,7 +54,7 @@ def main():
             
             # 访问货源广场
             print("\n[步骤2] 访问货源广场...")
-            page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square')
+            page.goto('https://wzyp.cn/merchant/my_parent/source_square')
             page.wait_for_load_state('networkidle')
             time.sleep(3)
             

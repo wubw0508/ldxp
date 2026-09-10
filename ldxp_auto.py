@@ -9,7 +9,7 @@ def main():
         page = context.new_page()
         
         print("正在访问登录页面...")
-        page.goto('https://pay.ldxp.cn/merchant/login')
+        page.goto('https://wzyp.cn/merchant/login')
         page.wait_for_load_state('networkidle')
         
         page.screenshot(path='/tmp/opencode/ldxp_login.png', full_page=True)

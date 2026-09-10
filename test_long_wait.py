@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page = context.new_page()
     
     # 打开登录页面
-    page.goto('https://pay.ldxp.cn/merchant/login')
+    page.goto('https://wzyp.cn/merchant/login')
     page.wait_for_load_state('networkidle')
     time.sleep(10)  # 增加等待时间
     

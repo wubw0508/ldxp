@@ -72,10 +72,70 @@ python3 ldxp_web_search.py 20 --pdd
 # 先搜链动小铺
 python3 ldxp_all_search.py 20
 
-# 再搜全网
+# 再搜全网（PriceAI + 魔卡 + 闲鱼 + 拼多多 + DuckDuckGo）
 python3 ldxp_web_search.py 20
+
+# 扩展全网搜索（Bing + 百度 + 搜狗 + 微店 + 转转 + 淘宝 + 发卡平台 + 论坛）
+python3 ldxp_global_search.py 20
 ```
 
 ### 脚本位置
 
 `ldxp_web_search.py`（项目根目录）
+
+## 扩展全网搜索方式
+
+当用户要求"全网搜索更多平台"时，使用 `ldxp_global_search.py` 脚本，搜索链动小铺和 PriceAI 以外的平台：
+
+### 运行命令
+
+```bash
+# 全部平台搜索
+python3 ldxp_global_search.py 20
+
+# 按类别搜索
+python3 ldxp_global_search.py 20 --se       # 所有搜索引擎（Bing + 百度 + 搜狗）
+python3 ldxp_global_search.py 20 --shop      # 所有电商平台（微店 + 转转 + 淘宝）
+python3 ldxp_global_search.py 20 --card      # 所有发卡平台（卡卡森林 + catfk + 独角数卡）
+python3 ldxp_global_search.py 20 --forum     # 所有论坛社区（V2EX + Hostloc + GitHub + 吾爱破解）
+
+# 单个平台搜索
+python3 ldxp_global_search.py 20 --bing
+python3 ldxp_global_search.py 20 --baidu
+python3 ldxp_global_search.py 20 --sogou
+python3 ldxp_global_search.py 20 --weidian
+python3 ldxp_global_search.py 20 --zhuanzhuan
+python3 ldxp_global_search.py 20 --taobao
+python3 ldxp_global_search.py 20 --kakaslf
+python3 ldxp_global_search.py 20 --catfk
+python3 ldxp_global_search.py 20 --dujiaoka
+python3 ldxp_global_search.py 20 --v2ex
+python3 ldxp_global_search.py 20 --hostloc
+python3 ldxp_global_search.py 20 --github
+python3 ldxp_global_search.py 20 --52pojie
+```
+
+### 脚本原理
+
+1. **搜索引擎**：Bing、百度、搜狗 — Playwright 搜索 GPT Plus/Team 购买渠道
+2. **电商平台**：微店、转转、淘宝 — Playwright 搜索商品
+3. **发卡平台**：卡卡森林、catfk.com、独角数卡 — urllib 获取商品页面
+4. **论坛社区**：V2EX API、Hostloc、GitHub API、吾爱破解 — 搜索帖子/仓库
+5. 结果导出至 `/tmp/global_plus_team_le{价格}.json`
+
+### 三合一完整搜索
+
+```bash
+# 1. 链动小铺全站
+python3 ldxp_all_search.py 20
+
+# 2. PriceAI + 魔卡 + 闲鱼 + 拼多多 + DuckDuckGo
+python3 ldxp_web_search.py 20
+
+# 3. Bing + 百度 + 搜狗 + 微店 + 转转 + 淘宝 + 发卡平台 + 论坛
+python3 ldxp_global_search.py 20
+```
+
+### 脚本位置
+
+`ldxp_global_search.py`（项目根目录）

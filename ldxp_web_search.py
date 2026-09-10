@@ -42,10 +42,14 @@ WEB_SEARCH_KEYWORDS = [
     'GPT Team 账号 购买 低价',
     'Codex Plus 账号 购买',
     'GPT Plus 成品号 购买',
+    'ChatGPT Free 账号 购买',
+    'ChatGPT 免费账号 成品',
+    'Fresh Token 账号 购买',
+    'fresh token GPT',
 ]
 
-XIANYU_KEYWORDS = ['GPT Plus 账号', 'ChatGPT Plus', 'GPT Plus 成品', 'GPT Team 账号']
-PDD_KEYWORDS = ['GPT Plus 账号', 'ChatGPT Plus', 'GPT Plus 成品号', 'GPT Team']
+XIANYU_KEYWORDS = ['GPT Plus 账号', 'ChatGPT Plus', 'GPT Plus 成品', 'GPT Team 账号', 'ChatGPT Free 账号', 'Fresh Token']
+PDD_KEYWORDS = ['GPT Plus 账号', 'ChatGPT Plus', 'GPT Plus 成品号', 'GPT Team', 'ChatGPT Free 账号', 'Fresh Token']
 
 def is_plus_or_team(name):
     n = name.lower()
@@ -57,7 +61,12 @@ def is_plus_or_team(name):
     team_kw = ['gpt team', 'chatgpt team', 'gpt-team', 'team成品', 'team 成品',
                'team月卡', 'team 月卡', 'team账号', 'team账号', 'team会员', 'team席位',
                'k12', 'business']
-    return any(k in n for k in plus_kw) or any(k in n for k in team_kw)
+    free_kw = ['gpt free', 'chatgpt free', 'gpt-free', 'free账号', 'free 账号',
+               '免费账号', '免费成品', 'free成品']
+    fresh_kw = ['fresh token', 'fresh-token', 'fresh_token', 'freshtoken',
+                'fresh token', 'fresh']
+    return (any(k in n for k in plus_kw) or any(k in n for k in team_kw)
+            or any(k in n for k in free_kw) or any(k in n for k in fresh_kw))
 
 def parse_price(text):
     if text is None:

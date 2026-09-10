@@ -12,7 +12,7 @@ def main():
         print("=" * 50)
         print("步骤1: 访问登录页面")
         print("=" * 50)
-        page.goto('https://pay.ldxp.cn/merchant/login')
+        page.goto('https://wzyp.cn/merchant/login')
         page.wait_for_load_state('networkidle')
         
         # 自动输入账号密码
@@ -62,7 +62,7 @@ def main():
         print("\n" + "=" * 50)
         print("步骤3: 访问货源广场页面")
         print("=" * 50)
-        page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square')
+        page.goto('https://wzyp.cn/merchant/my_parent/source_square')
         page.wait_for_load_state('networkidle')
         time.sleep(3)
         
@@ -121,8 +121,8 @@ def main():
         print("\n" + "=" * 50)
         print("步骤6: 访问示例链接")
         print("=" * 50)
-        print("访问: https://pay.ldxp.cn/item/jrqe9q")
-        page.goto('https://pay.ldxp.cn/item/jrqe9q')
+        print("访问: https://wzyp.cn/item/jrqe9q")
+        page.goto('https://wzyp.cn/item/jrqe9q')
         page.wait_for_load_state('networkidle')
         time.sleep(2)
         

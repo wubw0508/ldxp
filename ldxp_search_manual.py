@@ -23,7 +23,7 @@ def main():
         
         # 1. 登录
         print("\n[步骤1] 打开登录页面...")
-        page.goto('https://pay.ldxp.cn/merchant/login', timeout=60000)
+        page.goto('https://wzyp.cn/merchant/login', timeout=60000)
         page.wait_for_load_state('networkidle', timeout=60000)
         time.sleep(3)
         
@@ -60,7 +60,7 @@ def main():
         
         # 2. 访问货源广场
         print("\n[步骤2] 访问货源广场...")
-        page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square', timeout=30000)
+        page.goto('https://wzyp.cn/merchant/my_parent/source_square', timeout=30000)
         page.wait_for_load_state('networkidle', timeout=30000)
         time.sleep(3)
         

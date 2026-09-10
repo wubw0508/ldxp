@@ -31,7 +31,7 @@ def load_cookies(context):
 
 def check_login(page):
     """检查是否已登录"""
-    page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square', timeout=30000)
+    page.goto('https://wzyp.cn/merchant/my_parent/source_square', timeout=30000)
     page.wait_for_load_state('networkidle', timeout=30000)
     time.sleep(2)
     return 'login' not in page.url
@@ -39,7 +39,7 @@ def check_login(page):
 def login(page, context):
     """执行登录流程"""
     print("\n[登录] 打开登录页面...")
-    page.goto('https://pay.ldxp.cn/merchant/login', timeout=60000)
+    page.goto('https://wzyp.cn/merchant/login', timeout=60000)
     page.wait_for_load_state('networkidle', timeout=60000)
     time.sleep(3)
     
@@ -75,7 +75,7 @@ def login(page, context):
 def search_gpt_items(page):
     """搜索GPT商品并筛选"""
     print("\n[搜索] 访问货源广场...")
-    page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square', timeout=30000)
+    page.goto('https://wzyp.cn/merchant/my_parent/source_square', timeout=30000)
     page.wait_for_load_state('networkidle', timeout=30000)
     time.sleep(3)
     

@@ -21,7 +21,7 @@ def main():
         
         # 直接访问货源广场
         print("\n[步骤1] 访问货源广场...")
-        page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square', timeout=60000)
+        page.goto('https://wzyp.cn/merchant/my_parent/source_square', timeout=60000)
         page.wait_for_load_state('networkidle', timeout=60000)
         time.sleep(3)
         

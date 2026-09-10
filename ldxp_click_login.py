@@ -14,7 +14,7 @@ def main():
         
         # 打开登录页面
         print("\n[步骤1] 打开登录页面...")
-        page.goto('https://pay.ldxp.cn/merchant/login')
+        page.goto('https://wzyp.cn/merchant/login')
         page.wait_for_load_state('networkidle')
         time.sleep(3)
         

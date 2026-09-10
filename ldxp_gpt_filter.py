@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 import time
 import re
 
-BASE_URL = 'https://pay.ldxp.cn'
+BASE_URL = 'https://wzyp.cn'
 
 # 价格上限（元）：只保留售价不超过此价格的 GPT Plus / Team 商品
 MAX_PRICE = 20

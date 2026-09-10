@@ -24,7 +24,7 @@ def main():
         
         # 1. 打开登录页面
         print("\n[步骤1] 打开登录页面...")
-        page.goto('https://pay.ldxp.cn/merchant/login', timeout=60000, wait_until='networkidle')
+        page.goto('https://wzyp.cn/merchant/login', timeout=60000, wait_until='networkidle')
         time.sleep(3)
         
         # 2. 自动输入账号密码
@@ -65,7 +65,7 @@ def main():
         
         # 4. 访问货源广场
         print("\n[步骤4] 访问货源广场...")
-        page.goto('https://pay.ldxp.cn/merchant/my_parent/source_square', timeout=60000, wait_until='networkidle')
+        page.goto('https://wzyp.cn/merchant/my_parent/source_square', timeout=60000, wait_until='networkidle')
         time.sleep(3)
         
         # 5. 搜索GPT

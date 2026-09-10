@@ -14,9 +14,9 @@ USERNAME = 'yoyowu'
 PASSWORD = 'wubowen187'
 COOKIE_FILE = '/tmp/opencode/ldxp_cookies.json'
 COOKIE_HEADER_FILE = '/tmp/ldxp_cookie_header.txt'
-LOGIN_URL = 'https://pay.ldxp.cn/merchant/login'
-SQUARE_URL = 'https://pay.ldxp.cn/merchant/my_parent/source_square'
-SEARCH_API = 'https://pay.ldxp.cn/merchantApi/MyParent/searchGoodsList'
+LOGIN_URL = 'https://wzyp.cn/merchant/login'
+SQUARE_URL = 'https://wzyp.cn/merchant/my_parent/source_square'
+SEARCH_API = 'https://wzyp.cn/merchantApi/MyParent/searchGoodsList'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'
 
 # 价格上限（元）
@@ -24,12 +24,14 @@ MAX_PRICE = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 
 # 搜索关键词（全站商品搜索，每个关键词独立翻页，最后合并去重）
 SEARCH_KEYWORDS = ['gpt plus', 'chatgpt plus', 'gpt team', 'chatgpt team',
-                    'plus 成品', 'team 成品', 'codex plus', 'plus成品', 'plus']
+                    'plus 成品', 'team 成品', 'codex plus', 'plus成品', 'plus',
+                    'gpt free', 'chatgpt free', 'free 成品', '免费账号', 'free账号',
+                    'fresh token', 'fresh_token', 'freshtoken', 'fresh']
 
 # 排除词（非 plus/team 账号本身）
 EXCLUDE = ['接码', 'api中转', 'api额度', '中转站', '刀卡',
            'gemini', 'claude', 'grok', 'midjourney', 'netflix', 'spotify',
-           'cursor', 'copilot', '教程', '体验卡', '试用']
+           'cursor', 'copilot', '教程', '体验卡', '试用', '免费试用']
 
 def is_plus_or_team(name):
     n = name.lower()
@@ -40,7 +42,12 @@ def is_plus_or_team(name):
                'plus 试用', 'plus试用', 'codex plus', 'codex-plus', 'plus']
     team_kw = ['gpt team', 'chatgpt team', 'gpt-team', 'team成品', 'team 成品',
                'team月卡', 'team 月卡', 'team账号', 'team账号', 'team会员', 'team席位']
-    return any(k in n for k in plus_kw) or any(k in n for k in team_kw)
+    free_kw = ['gpt free', 'chatgpt free', 'gpt-free', 'free账号', 'free 账号',
+               '免费账号', '免费成品', 'free成品']
+    fresh_kw = ['fresh token', 'fresh-token', 'fresh_token', 'freshtoken',
+                'fresh_token', 'fresh']
+    return (any(k in n for k in plus_kw) or any(k in n for k in team_kw)
+            or any(k in n for k in free_kw) or any(k in n for k in fresh_kw))
 
 def login_and_save_cookie():
     """用 Playwright 登录并保存 cookie（含 header 形式）"""
@@ -74,25 +81,44 @@ def get_cookie_header():
     login_and_save_cookie()
     return open(COOKIE_HEADER_FILE).read().strip()
 
-def search_page(keywords, current, page_size, cookie_header):
-    """调用全站商品搜索接口，返回 (total, list)"""
-    body = json.dumps({"current": current, "pageSize": page_size,
-                       "name": "", "goods_type": "card", "keywords": keywords}).encode()
-    req = urllib.request.Request(SEARCH_API, data=body, method='POST')
-    req.add_header('Content-Type', 'application/json')
-    req.add_header('Cookie', cookie_header)
-    req.add_header('User-Agent', UA)
-    req.add_header('Referer', SQUARE_URL)
-    req.add_header('Accept-Encoding', 'identity')
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = resp.read()
+def search_page(keywords, current, page_size, cookie_header, retries=5):
+    """调用全站商品搜索接口，返回 (total, list)。遇限流/反爬自动退避重试"""
+    import gzip
+    for attempt in range(retries):
+        body = json.dumps({"current": current, "pageSize": page_size,
+                           "name": "", "goods_type": "card", "keywords": keywords}).encode()
+        req = urllib.request.Request(SEARCH_API, data=body, method='POST')
+        req.add_header('Content-Type', 'application/json')
+        req.add_header('Cookie', cookie_header)
+        req.add_header('User-Agent', UA)
+        req.add_header('Referer', SQUARE_URL)
+        req.add_header('Accept-Encoding', 'identity')
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = resp.read()
+        except Exception as e:
+            print(f"  ⚠ 第{attempt+1}次请求异常: {e}")
+            time.sleep(20 * (attempt + 1))
+            continue
         if data[:1] == b'\x1f':
-            import gzip
             data = gzip.decompress(data)
-        d = json.loads(data)
-    if d.get('code') != 1:
-        raise RuntimeError(f"接口返回异常: {d}")
-    return d['data']['total'], d['data']['list']
+        # 被限流时返回 HTML
+        if data[:1:].lstrip()[:1] in (b'<', b'{') and b'doctype' in data[:200].lower():
+            print(f"  ⚠ 第{attempt+1}次被限流(HTML)，退避 {30*(attempt+1)}s 后重试")
+            time.sleep(30 * (attempt + 1))
+            continue
+        try:
+            d = json.loads(data)
+        except Exception:
+            print(f"  ⚠ 第{attempt+1}次 JSON 解析失败，退避 {20*(attempt+1)}s 后重试")
+            time.sleep(20 * (attempt + 1))
+            continue
+        if d.get('code') != 1:
+            print(f"  ⚠ 第{attempt+1}次接口异常: {d.get('msg')}")
+            time.sleep(15 * (attempt + 1))
+            continue
+        return d['data']['total'], d['data']['list']
+    raise RuntimeError(f"关键词 {keywords} 第{current}页重试{retries}次仍失败")
 
 def main():
     print("=" * 70)
@@ -108,15 +134,23 @@ def main():
         except Exception as e:
             # cookie 可能过期，重登一次
             print(f"[{kw}] 调用失败({e})，重登后重试...")
-            login_and_save_cookie()
+            try:
+                login_and_save_cookie()
+            except Exception as le:
+                print(f"  重登失败: {le}")
             cookie = get_cookie_header()
-            total, first = search_page(kw, 1, 20, cookie)
+            try:
+                total, first = search_page(kw, 1, 20, cookie)
+            except Exception as e2:
+                print(f"[{kw}] 重试后仍失败({e2})，跳过该关键词继续")
+                continue
 
         print(f"\n关键词 '{kw}' 命中 {total} 个商品")
         page_items = list(first)
         # 翻页：拉取全部结果（每页20条，最多500页）
         pages = min((total + 19) // 20, 500)
         for pg in range(2, pages + 1):
+            time.sleep(0.5)  # 页间延时，降低触发限流概率
             try:
                 _, lst = search_page(kw, pg, 20, cookie)
                 page_items.extend(lst)
@@ -154,6 +188,9 @@ def main():
                     'category': (g.get('category') or {}).get('name', ''),
                     'kw': kw,
                 }
+        # 增量保存，避免中途崩溃丢失已抓数据
+        inc = '/tmp/ldxp_plus_team_le%d_partial.json' % MAX_PRICE
+        json.dump(sorted(all_items.values(), key=lambda x: x['price']), open(inc, 'w'), ensure_ascii=False, indent=2)
 
     results = sorted(all_items.values(), key=lambda x: x['price'])
     print("\n" + "=" * 70)
