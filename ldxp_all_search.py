@@ -50,11 +50,12 @@ def is_plus_or_team(name):
             or any(k in n for k in free_kw) or any(k in n for k in fresh_kw))
 
 def login_and_save_cookie():
-    """用 Playwright 登录并保存 cookie（含 header 形式）"""
+    """用 Playwright 登录并保存 cookie（含 header 形式）
+    由于登录页有验证码，需用有头浏览器让用户手动输入验证码。"""
     from playwright.sync_api import sync_playwright
     os.makedirs(os.path.dirname(COOKIE_FILE), exist_ok=True)
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=False)
         ctx = browser.new_context(user_agent=UA, viewport={'width': 1366, 'height': 900})
         page = ctx.new_page()
         page.goto(LOGIN_URL, timeout=40000)
@@ -64,10 +65,25 @@ def login_and_save_cookie():
         try:
             page.locator('input[placeholder="请输入用户名"]').fill(USERNAME)
             page.locator('input[placeholder="请输入密码"]').fill(PASSWORD)
-            page.locator('button:has-text("立即登录")').first.click()
         except Exception as e:
-            print("登录失败:", e)
-        time.sleep(5)
+            print("填充用户名/密码失败:", e)
+        print("=" * 50)
+        print("⚠ 登录页需要验证码！")
+        print("请在弹出的浏览器窗口中：")
+        print("  1. 输入验证码")
+        print("  2. 点击「立即登录」按钮")
+        print("等待登录完成（最多 5 分钟）...")
+        print("=" * 50)
+        # 等待用户手动输入验证码并登录
+        for _ in range(300):
+            time.sleep(1)
+            if 'login' not in page.url:
+                break
+        if 'login' in page.url:
+            print("⚠ 登录超时，cookie 可能无效")
+        else:
+            print("✓ 检测到页面跳转，登录成功")
+        time.sleep(3)
         cookies = ctx.cookies()
         json.dump(cookies, open(COOKIE_FILE, 'w'))
         ck = '; '.join(f"{c['name']}={c['value']}" for c in cookies if c.get('name') and c.get('value'))

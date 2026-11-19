@@ -4,14 +4,16 @@
 
 独立于链动小铺搜索（ldxp_all_search.py），覆盖以下全网平台：
   1. PriceAI 比价平台 (priceai.cc) — 聚合链动小铺公开 storefront 及其他卡密平台
-  2. 魔卡Store (shop.moka-ai.com) — 独立卡密平台
-  3. 闲鱼 (goofish.com) — Playwright 自动化搜索
-  4. 拼多多 (yangkeduo.com) — Playwright 自动化搜索
-  5. 搜索引擎 (DuckDuckGo) — 网页搜索 GPT Plus/Team 购买渠道
+  2. 16688.com.cn 店铺 API — 扫描指定店铺商品列表
+  3. 魔卡Store (shop.moka-ai.com) — 独立卡密平台
+  4. 闲鱼 (goofish.com) — Playwright 自动化搜索
+  5. 拼多多 (yangkeduo.com) — Playwright 自动化搜索
+  6. 搜索引擎 (DuckDuckGo) — 网页搜索 GPT Plus/Team 购买渠道
 
 用法:
   python3 ldxp_web_search.py 20          # 全网搜索 ≤20 元的商品
   python3 ldxp_web_search.py 20 --priceai  # 仅搜 PriceAI
+  python3 ldxp_web_search.py 20 --16688    # 仅搜 16688 店铺
   python3 ldxp_web_search.py 20 --moka     # 仅搜魔卡Store
   python3 ldxp_web_search.py 20 --xianyu   # 仅搜闲鱼
   python3 ldxp_web_search.py 20 --pdd      # 仅搜拼多多
@@ -27,6 +29,7 @@ MAX_PRICE = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 
 PLATFORM_FLAGS = [f for f in sys.argv[2:] if f.startswith('--')]
 RUN_PRICEAI = not PLATFORM_FLAGS or '--priceai' in PLATFORM_FLAGS
+RUN_16688   = not PLATFORM_FLAGS or '--16688' in PLATFORM_FLAGS
 RUN_MOKA    = not PLATFORM_FLAGS or '--moka' in PLATFORM_FLAGS
 RUN_XIANYU  = not PLATFORM_FLAGS or '--xianyu' in PLATFORM_FLAGS
 RUN_PDD     = not PLATFORM_FLAGS or '--pdd' in PLATFORM_FLAGS
@@ -473,6 +476,105 @@ def search_web():
 
 
 # ============================================================
+# 16688.com.cn 店铺 API 扫描
+# ============================================================
+SHOP_API = 'https://www.16688.com.cn/shopApi/goods/list'
+
+# 默认扫描的16688店铺（可扩展）
+DEFAULT_16688_SHOPS = [
+    ('S123284', '圆梦AI'),
+    ('U7YY', 'U7Y'),
+]
+
+EXCLUDE_16688 = ['接码', 'novproxy', 'codex接马', '自动接马', 'proxy动态', '流量']
+
+def is_plus_team_relevant(name):
+    n = name.lower()
+    if any(k in n for k in EXCLUDE_16688):
+        return False
+    return any(k in n for k in ['plus', 'team', 'free', 'gpt'])
+
+def is_reverse_only(name):
+    n = name.lower()
+    return '仅反代' in n or '带rt' in n
+
+def search_16688_shops(shops=None):
+    """通过 16688.com.cn shopApi/goods/list API 扫描指定店铺商品"""
+    import urllib.request as ur
+    print("\n" + "=" * 70)
+    print("【16688.com.cn 店铺 API】搜索")
+    print("=" * 70)
+    if shops is None:
+        shops = DEFAULT_16688_SHOPS
+
+    results = []
+    for shop_no, shop_name in shops:
+        for page_num in range(1, 4):
+            body = json.dumps({
+                "shop_no": shop_no,
+                "goods_category_no": "",
+                "keywords": "",
+                "sort": "default",
+                "page": page_num,
+                "pageSize": 50
+            }).encode()
+            req = ur.Request(SHOP_API, data=body, method='POST')
+            req.add_header('Content-Type', 'application/json')
+            req.add_header('User-Agent', UA)
+            req.add_header('Referer', f'https://www.16688.com.cn/shop/{shop_no}')
+            try:
+                with ur.urlopen(req, timeout=15) as resp:
+                    data = json.loads(resp.read())
+            except Exception as e:
+                print(f"  [{shop_name}] 第{page_num}页失败: {e}")
+                break
+            if data.get('code') != 1:
+                print(f"  [{shop_name}] 第{page_num}页: {data.get('msg')}")
+                break
+            d = data.get('data')
+            if not d:
+                break
+            goods_list = d.get('list', [])
+            if not goods_list:
+                break
+            total = d.get('total', 0)
+            print(f"  [{shop_name}] 第{page_num}页: {len(goods_list)} 个商品")
+            for g in goods_list:
+                name = g.get('name', '')
+                price = g.get('price', 0)
+                stock_qty = g.get('stock_available_quantity', 0)
+                stock_status = g.get('stock_available_status', '')
+                goods_no = g.get('goods_no', '')
+                is_stock = stock_qty > 0 or stock_status in ('low', 'normal', 'high')
+                in_price = 0 < price <= MAX_PRICE
+                relevant = is_plus_team_relevant(name)
+                reverse_only = is_reverse_only(name)
+                if in_price and relevant and not reverse_only and is_stock:
+                    link = f'https://www.16688.com.cn/goods/{goods_no}'
+                    results.append({
+                        'platform': f'16688/{shop_name}',
+                        'name': name[:100],
+                        'price': price,
+                        'link': link,
+                        'stock': stock_qty if stock_qty > 0 else 0,
+                        'shop': shop_name,
+                        'shop_url': f'https://www.16688.com.cn/shop/{shop_no}',
+                    })
+            if page_num * 50 >= (total or len(goods_list)):
+                break
+
+    seen = set()
+    deduped = []
+    for r in results:
+        key = r.get('link') or r.get('name', '')
+        if key not in seen:
+            seen.add(key)
+            deduped.append(r)
+    print(f"  16688店铺：找到 {len(deduped)} 个有货商品")
+    return deduped
+
+
+# ============================================================
 # 主函数
 # ============================================================
 def main():
@@ -480,6 +582,7 @@ def main():
     print(f"全网 GPT Plus/Team/Codex Plus 商品搜索（真实价 ≤ ¥{MAX_PRICE}）")
     platforms = []
     if RUN_PRICEAI: platforms.append('PriceAI')
+    if RUN_16688: platforms.append('16688店铺')
     if RUN_MOKA: platforms.append('魔卡Store')
     if RUN_XIANYU: platforms.append('闲鱼')
     if RUN_PDD: platforms.append('拼多多')
@@ -493,6 +596,9 @@ def main():
     if RUN_PRICEAI:
         try: all_results.extend(search_priceai())
         except Exception as e: print(f"  PriceAI 搜索失败: {e}")
+    if RUN_16688:
+        try: all_results.extend(search_16688_shops())
+        except Exception as e: print(f"  16688店铺搜索失败: {e}")
     if RUN_MOKA:
         try: all_results.extend(search_moka())
         except Exception as e: print(f"  魔卡Store 搜索失败: {e}")
