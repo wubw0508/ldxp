@@ -1,6 +1,30 @@
 # AGENTS.md - ldxp 链动小铺项目
 
-## 默认搜索方式
+## ⚡ 快捷命令：「开始」
+
+当用户输入 **"开始"** 时，直接执行以下搜索流程（无需额外确认）：
+
+```bash
+python3 ldxp_scan.py 200
+```
+
+### 搜索要求（固化在 `ldxp_scan.py` 中）
+
+- **搜索范围**：全网（PriceAI + 16688 + 魔卡Store + 闲鱼 + 拼多多 + DuckDuckGo + Bing + 百度 + 搜狗 + 微店 + 转转 + 淘宝 + 发卡平台 + 论坛社区）
+- **价格上限**：200 元
+- **商品类型**：plus、codex plus、gpt plus、team 账号
+- **必须满足**：已上架、有库存、给出购买链接
+- **不登录链动小铺**：不通过链动小铺账号扫描其官网数据（但 PriceAI 聚合中出现的 ldxp 链接可以输出）
+- **自动过滤排除**：仅反代、已接码、半价资格、未接码、日抛、CPA格式、CapCut 等类型
+- **结果导出**：`/tmp/ldxp_scan_result.json`
+
+### 脚本位置
+
+`ldxp_scan.py`（项目根目录）— 封装 `ldxp_web_search.py` + `ldxp_global_search.py`，自动过滤和排序
+
+---
+
+## 默认搜索方式（链动小铺站内）
 
 搜索 GPT Plus/Team 商品时，**默认使用 `ldxp_all_search.py`** 脚本，通过商家后台货源广场 API（`merchantApi/MyParent/searchGoodsList`）进行全站跨店搜索。
 
